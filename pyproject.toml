@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "egg-exactly"
+version = "0.1.0"
+description = "Egg, exactly — zero-dependency Python library and terminal egg timer (6/8/11 min presets + 2-min ice bath)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+  { name = "Brian Ward", email = "brian.g.ward@gmail.com" },
+]
+keywords = ["egg-timer", "timer", "cli", "cooking", "kitchen", "terminal"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Utilities",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "build>=1.2",
+  "pytest>=8.0",
+  "ruff>=0.8",
+  "twine>=5.0",
+]
+
+[project.scripts]
+egg-exactly = "egg_exactly.cli:main"
+egg-timer = "egg_exactly.cli:main"
+
+[project.urls]
+Homepage = "https://sumoward.github.io/egg-timer-site/"
+Repository = "https://github.com/sumoward/egg-timer-cli"
+Issues = "https://github.com/sumoward/egg-timer-cli/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/egg_exactly"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
