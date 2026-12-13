@@ -1,6 +1,7 @@
 # Egg, exactly — Python Library & CLI (`egg-exactly`)
 
 [![CI](https://github.com/sumoward/egg-timer-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/sumoward/egg-timer-cli/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/egg-exactly.svg)](https://pypi.org/project/egg-exactly/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1f7a4c.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](pyproject.toml)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-1f7a4c.svg)](pyproject.toml)
