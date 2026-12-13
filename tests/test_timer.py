@@ -168,3 +168,32 @@ def test_egg_timer_class_lifecycle() -> None:
     current[0] += 120_000
     assert timer.is_done is True
     assert timer.is_alerting is True
+
+
+def test_clock_rollback_clamps_paused_remaining_for_restore() -> None:
+    running = transition(initial_state("soft"), "start", now=100_000)
+    # System clock rolls back before timer started
+    paused = transition(running, "pause", now=50_000)
+    assert paused.remaining_ms == 360_000
+    assert restore_state(paused.to_dict()) == paused
+
+
+def test_restore_state_handles_unhashable_fields() -> None:
+    bad_preset = {"preset": ["soft"], "status": "idle", "remaining_ms": 0}
+    bad_status = {"preset": "soft", "status": {"s": 1}, "remaining_ms": 0}
+    assert restore_state(bad_preset) == initial_state()
+    assert restore_state(bad_status) == initial_state()
+
+
+def test_egg_timer_progress_and_serialization() -> None:
+    current = [10_000]
+    timer = EggTimer("soft", clock=lambda: current[0])
+    assert timer.progress == 0.0
+
+    timer.start()
+    current[0] += 180_000
+    assert timer.progress == pytest.approx(0.5)
+
+    restored = EggTimer.from_dict(timer.to_dict(), clock=lambda: current[0])
+    assert restored.formatted_remaining == "03:00"
+    assert restored.progress == pytest.approx(0.5)

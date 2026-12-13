@@ -104,3 +104,73 @@ def test_shorthand_preset_with_detach(tmp_path: Path) -> None:
     data = json.loads(buf.getvalue())
     assert data["preset"] == "hard"
     assert data["formatted_remaining"] == "11:00"
+    assert "eta" in data
+
+
+def test_leading_options_with_preset_shorthand(tmp_path: Path) -> None:
+    state_file = tmp_path / "state.json"
+    buf = io.StringIO()
+    rc = main(["--plain", "--state-file", str(state_file), "soft", "--detach", "--json"], out=buf)
+    assert rc == 0
+    data = json.loads(buf.getvalue())
+    assert data["preset"] == "soft"
+    assert data["status"] == "running"
+
+
+def test_status_is_read_only(tmp_path: Path) -> None:
+    state_file = tmp_path / "state.json"
+    current = [1_700_000_000_000]
+    clock = lambda: current[0]  # noqa: E731
+
+    buf = io.StringIO()
+    assert main(["--state-file", str(state_file), "soft", "--detach"], out=buf, clock=clock) == 0
+    before_bytes = state_file.read_bytes()
+
+    current[0] += 5_000
+    buf = io.StringIO()
+    assert main(["--state-file", str(state_file), "status", "--json"], out=buf, clock=clock) == 0
+    assert state_file.read_bytes() == before_bytes
+
+
+def test_interactive_respects_external_replacement_timer(tmp_path: Path) -> None:
+    from egg_exactly.cli import _run_interactive
+    from egg_exactly.storage import load_state, save_state
+    from egg_exactly.timer import initial_state, transition
+
+    state_file = tmp_path / "state.json"
+    current = [1_700_000_000_000]
+    clock = lambda: current[0]  # noqa: E731
+
+    soft_running = transition(initial_state("soft"), "start", now=current[0])
+    save_state(soft_running, state_file)
+
+    # Another invocation replaces it with a hard timer before the soft timer expires
+    hard_running = transition(initial_state("hard"), "start", now=current[0] + 10_000)
+    save_state(hard_running, state_file)
+
+    # Advance past the original soft deadline (360s), while hard (660s) is still running,
+    # then advance past hard deadline so _run_interactive exits cleanly (non-tty).
+    ticks = [0]
+
+    def fake_sleep(_s: float) -> None:
+        ticks[0] += 1
+        if ticks[0] == 1:
+            current[0] += 400_000
+        else:
+            current[0] += 400_000
+
+    buf = io.StringIO()
+    rc = _run_interactive(
+        soft_running,
+        state_file,
+        out=buf,
+        bell=False,
+        notify=False,
+        plain=True,
+        clock=clock,
+        sleep_fn=fake_sleep,
+    )
+    assert rc == 0
+    # The replacement hard timer must NOT have been overwritten by the stale soft timer
+    final = load_state(state_file, now=current[0])
+    assert final.preset == "hard"
