@@ -120,7 +120,12 @@ def restore_state(value: Any) -> TimerState:
     alerting = value.get("alerting")
     completed_at = value.get("completed_at_ms")
 
-    if preset not in PRESETS or status not in _VALID_STATUSES:
+    if (
+        not isinstance(preset, str)
+        or preset not in PRESETS
+        or not isinstance(status, str)
+        or status not in _VALID_STATUSES
+    ):
         return initial_state()
 
     resolved_phase: Phase = "cool" if phase == "cool" else "cook"
@@ -157,8 +162,8 @@ def remaining_ms(state: TimerState, now: int | None = None) -> int:
     """Return remaining milliseconds for a state at wall-clock timestamp `now`."""
     current = now_ms() if now is None else now
     if state.status == "running" and state.ends_at_ms is not None:
-        return max(0, state.ends_at_ms - current)
-    return state.remaining_ms
+        return min(duration_ms(state), max(0, state.ends_at_ms - current))
+    return min(duration_ms(state), max(0, state.remaining_ms))
 
 
 def reconcile(state: TimerState, now: int | None = None) -> TimerState:
@@ -313,6 +318,28 @@ class EggTimer:
     @property
     def is_alerting(self) -> bool:
         return self.state.alerting
+
+    @property
+    def progress(self) -> float:
+        """Completion ratio in [0.0, 1.0] for the current phase."""
+        total = duration_ms(self.state)
+        if total <= 0:
+            return 1.0
+        rem = self.remaining_ms
+        return max(0.0, min(1.0, 1.0 - (rem / total)))
+
+    def to_dict(self) -> dict[str, Any]:
+        return self.state.to_dict()
+
+    @classmethod
+    def from_dict(
+        cls,
+        data: Any,
+        *,
+        clock: Callable[[], int] = now_ms,
+    ) -> EggTimer:
+        restored = reconcile(restore_state(data), clock())
+        return cls(preset=restored.preset, state=restored, clock=clock)
 
     def select(self, preset: PresetName) -> TimerState:
         self._state = transition(self._state, "select", preset=preset, now=self._clock())

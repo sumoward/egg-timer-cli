@@ -51,6 +51,8 @@ def _state_payload(state: TimerState, current_ms: int) -> dict[str, Any]:
         "alerting": state.alerting,
         "completed_at_ms": state.completed_at_ms,
     }
+    if state.status == "running" and state.ends_at_ms is not None:
+        payload["eta"] = _format_clock(state.ends_at_ms)
     if state.status == "done" and state.completed_at_ms is not None:
         overdue_ms = max(0, current_ms - state.completed_at_ms)
         payload["overdue_ms"] = overdue_ms
@@ -213,10 +215,23 @@ def _run_interactive(
     try:
         while True:
             current = clock()
-            prev_status = state.status
-            state = reconcile(state, current)
-            if state.status != prev_status:
-                save_state(state, state_path)
+            if state_path.exists():
+                disk_state = load_state(state_path, now=current)
+                if disk_state != state:
+                    if disk_state.phase != state.phase or disk_state.preset != state.preset:
+                        notified_phase = None
+                    state = disk_state
+                    if state.status == "idle":
+                        line = _render_status_line(state, current, use_color=use_color)
+                        if is_tty:
+                            out.write(f"\r\033[2K{line}\n")
+                            out.flush()
+                        else:
+                            out.write(line + "\n")
+                            out.flush()
+                        return 0
+            else:
+                state = reconcile(state, current)
 
             line = _render_status_line(state, current, use_color=use_color)
             if is_tty:
@@ -377,11 +392,28 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+_VALUE_FLAGS = frozenset({"--state-file"})
+_BOOL_FLAGS = frozenset({"--json", "--plain", "--no-bell", "--no-notify"})
+
+
 def _normalize_shorthand(argv: Sequence[str]) -> list[str]:
-    """Allow `egg-exactly soft` as shorthand for `egg-exactly start soft`."""
+    """Allow `egg-exactly [options] soft` as shorthand for `egg-exactly [options] start soft`."""
     args = list(argv)
-    if args and args[0] in _PRESET_CHOICES:
-        return ["start", *args]
+    idx = 0
+    while idx < len(args):
+        token = args[idx]
+        if token in _BOOL_FLAGS:
+            idx += 1
+            continue
+        if token in _VALUE_FLAGS:
+            idx += 2
+            continue
+        if any(token.startswith(f"{flag}=") for flag in _VALUE_FLAGS):
+            idx += 1
+            continue
+        if token in _PRESET_CHOICES:
+            args.insert(idx, "start")
+        break
     return args
 
 
@@ -429,7 +461,6 @@ def main(
     state = load_state(state_path, now=current)
 
     if ns.command == "status":
-        save_state(state, state_path)
         return _emit_state(state, current, output, as_json=as_json, plain=plain)
 
     if ns.command == "start":

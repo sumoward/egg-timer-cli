@@ -30,6 +30,14 @@ def test_corrupt_or_missing_state_returns_idle_soft(tmp_path: Path) -> None:
     corrupt.write_text("{not valid json", encoding="utf-8")
     assert load_state(corrupt) == initial_state("soft")
 
+    bad_utf8 = tmp_path / "bad-utf8.json"
+    bad_utf8.write_bytes(b"\xff\xfe\x00\x80")
+    assert load_state(bad_utf8) == initial_state("soft")
+
+    unhashable = tmp_path / "unhashable.json"
+    unhashable.write_text('{"preset": [], "status": {}, "remaining_ms": 0}', encoding="utf-8")
+    assert load_state(unhashable) == initial_state("soft")
+
 
 def test_env_var_overrides_default_state_path(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch

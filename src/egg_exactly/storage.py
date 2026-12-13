@@ -38,7 +38,7 @@ def load_state(path: Path | str | None = None, *, now: int | None = None) -> Tim
     try:
         raw = target.read_text(encoding="utf-8")
         data = json.loads(raw)
-    except (OSError, json.JSONDecodeError):
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return initial_state()
     return reconcile(restore_state(data), current)
 
