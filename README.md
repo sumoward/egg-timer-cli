@@ -131,3 +131,11 @@ python -m build && twine check dist/*
 ```
 
 MIT licensed.
+
+## Documentation
+
+- [Wiki](https://github.com/sumoward/egg-timer-cli/wiki) — project notes and AI lessons learned. In-repo seed pages are under [`wiki/`](wiki/Home.md) until published to the GitHub wiki.
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- Licence: MIT — see [`LICENSE`](LICENSE).
