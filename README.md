@@ -106,15 +106,20 @@ save_state(state)      # atomic write
 
 ### Option 1: GitHub Actions Trusted Publishing (recommended)
 
-1. On [PyPI](https://pypi.org/manage/account/publishing/), add a **Pending Publisher** for:
+Version 0.1.0 is already available on [PyPI](https://pypi.org/project/egg-exactly/). Do not upload it again.
+
+1. In this [project's publishing settings](https://pypi.org/manage/project/egg-exactly/settings/publishing/), confirm or add a **Trusted Publisher** for:
    - PyPI project name: `egg-exactly`
    - Owner: `sumoward`
    - Repository: `egg-timer-cli`
    - Workflow name: `publish.yml`
    - Environment name: `pypi`
-2. Tag and push a release (`git tag v0.1.0 && git push origin v0.1.0`) or publish a GitHub Release.
+2. Bump the version, then tag and push the matching `vX.Y.Z` tag. The tag creates the GitHub Release; it does not upload to PyPI.
+3. When ready to publish, run `gh workflow run publish.yml --ref vX.Y.Z` once. Approve the `pypi` environment deployment if it has a required reviewer.
 
 ### Option 2: Manual upload with Twine
+
+Use this instead of Trusted Publishing, not in addition to it.
 
 ```sh
 python -m build
