@@ -1,14 +1,13 @@
-# egg-timer-cli — Wiki
+# Egg, exactly — Python Library and CLI
 
-Welcome to the wiki for **egg-timer-cli**.
-
-Egg, exactly Python library and CLI (egg-exactly): soft, medium and hard-boiled egg timer with a 2-minute ice-bath timer.
-
-- **Repository**: [sumoward/egg-timer-cli](https://github.com/sumoward/egg-timer-cli)
-- **Licence**: MIT — see [LICENSE](../LICENSE) in the repository (once this seed is published to the GitHub wiki, use the repository link above).
+A zero-dependency Python library and terminal timer. Run a live countdown, drive a saved countdown from scripts, or use the timer state machine in Python.
 
 ## Pages
 
-- [AI Lessons Learned](AI-Lessons-Learned.md) — placeholder for lessons from building this with AI coding tools
+- [Setup and Build](https://github.com/sumoward/egg-timer-cli/wiki/Setup-and-Build) — Install prerequisites and build from source.
+- [Topics and Structure](https://github.com/sumoward/egg-timer-cli/wiki/Topics-and-Structure) — Find the main files and how they work together.
+- [Usage](https://github.com/sumoward/egg-timer-cli/wiki/Usage) — Run the timer and start the ice bath.
+- [Testing](https://github.com/sumoward/egg-timer-cli/wiki/Testing) — See automated checks and manual verification limits.
+- [AI Lessons Learned](https://github.com/sumoward/egg-timer-cli/wiki/AI-Lessons-Learned) — Read what CI, review and platform tests taught the agent.
 
-> This page is an in-repo seed under `wiki/`; it still needs to be published to the GitHub wiki.
+[Source repository](https://github.com/sumoward/egg-timer-cli)
